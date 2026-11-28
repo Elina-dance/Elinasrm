@@ -6557,6 +6557,7 @@ Object.assign(C,{mergeCards,threeWayResolved:threeWay,mergeValues,list});
 
 /* Compatible UI writer for protocol 3. All database writes still use Firebase auth. */
 let _v3Saving=false,_v3Flight=null,_v3Again=false,_v3CloudLoaded=false,_v3ArchiveBase={},_v3Deferred=null,_v3Auto=false;
+let _v3LastRev=null;
 const _v3Project=schemaV2ToFlat;
 const _v3Tab=sessionStorage.getItem('ocean_crm_tab')||crypto.randomUUID();
 sessionStorage.setItem('ocean_crm_tab',_v3Tab);
@@ -6622,7 +6623,7 @@ _applyCloudData=cloud=>{
   clients=_cloudClientsToArray(cloud.clients);_refreshSyncedSnapshot();
   _v3ArchiveBase=CRMv3.copy(cloud.archive||{});
   localStorage.setItem('ocean_month_archive',JSON.stringify(_v3ArchiveBase));
-  _v3CloudLoaded=true;_v3Deferred=null;
+  _v3CloudLoaded=true;_v3Deferred=null;_v3LastRev=cloud._sync?.revision??null;
   if(initial)_v3Recover();
   localStorage.setItem('ocean_crm_v3',JSON.stringify(clients));
   renderTabs();renderCurrentTab();
@@ -6630,6 +6631,13 @@ _applyCloudData=cloud=>{
   if(cloud._sync?.protocol===3)setTimeout(()=>autoDedup(true),0);
   return true;
 };
+/* Страховка к SSE: раз в 45 с и при возврате на вкладку сверяем номер версии базы; если кто-то изменил данные снаружи — перечитываем. */
+async function _v3WatchRevision(){
+  if(!_v3CloudLoaded||document.hidden||_v3Saving||_v3Dirty()||_v3ModalOpen())return;
+  try{const s=await _v3State();if(_v3LastRev!==null&&s.revision!==_v3LastRev)_fbRefetchAndApply();}catch(_){}
+}
+setInterval(_v3WatchRevision,45000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)_v3WatchRevision();});
 const _v3Close=closeModal;
 closeModal=id=>{_v3Close(id);setTimeout(()=>{if(_v3Deferred&&!_v3Dirty()&&!_v3ModalOpen()){_v3Deferred=null;_fbRefetchAndApply();}},0);};
 async function _v3Get(path){
@@ -6656,7 +6664,7 @@ async function _v3Write(patch,state,op){
   let r;
   try{r=await fetch(FB_URL,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(patch)});}
   catch(_){if(await _v3Get('_ops/'+op))return true;throw Error('write_not_confirmed');}
-  if(r.ok)return true;
+  if(r.ok){_v3LastRev=state.revision+1;return true;}
   if(await _v3Get('_ops/'+op))return true;
   if((r.status===401||r.status===403)&&(await _v3State()).revision!==state.revision)return false;
   throw Error('HTTP_'+r.status);
