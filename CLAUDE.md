@@ -55,6 +55,12 @@ Any patch, date-alignment, or calendar logic MUST use these slots.
 - The `SCHEDULE` constant inside both workflow Code nodes mirrors the studio schedule above — update all copies when the schedule changes
 - Chat IDs are configured inside the «Собрать сообщения» Code node on the n8n server (not in the repo)
 
+## Правила внесения продлений
+
+- Даты и суммы из списков Элины — источник истины. Если период не бьётся со стандартом (например 05.12–06.01 = 10 занятий), это зимние/праздничные каникулы: вносить как есть, не «исправлять» и не переспрашивать.
+- Исправлять дату только при явной опечатке (старт раньше конца прошлого периода, не тот день недели и цена не сходится) и обязательно сообщать об этом.
+- Строки списка, которые уже внесены с теми же датами, пропускать как дубли.
+
 ## Patch History
 
 - `patch_fix_schedule_july9_v1` (55s): Aligns future trial dates for `trial`-status clients to valid schedule slots
