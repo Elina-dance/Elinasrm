@@ -55,6 +55,12 @@ Any patch, date-alignment, or calendar logic MUST use these slots.
 - The `SCHEDULE` constant inside both workflow Code nodes mirrors the studio schedule above — update all copies when the schedule changes
 - Chat IDs are configured inside the «Собрать сообщения» Code node on the n8n server (not in the repo)
 
+## Доступ ИИ к CRM
+
+- `ai/crm.js` — команды для ИИ-агентов (поиск, продления, пробные, задачи, пакетный список); правила записи протокола v3 — `ai/lib/firebase.js`, требования Павла — `ai/FOR_CRM_WRITERS.md`.
+- `AGENTS.md` — инструкция для Codex и других агентов; `ai/README.md` — настройка Codex.
+- Отдельный вход ИИ: `abenovaelina2000a+ai@gmail.com` (пароль только в Google Диске Элины и в переменных окружения сервиса).
+
 ## Правила внесения продлений
 
 - Даты и суммы из списков Элины — источник истины. Если период не бьётся со стандартом (например 05.12–06.01 = 10 занятий), это зимние/праздничные каникулы: вносить как есть, не «исправлять» и не переспрашивать.
